@@ -1,0 +1,214 @@
+// Daz Script: Build Android Confessional Main Sister (Genesis 9)
+// Uses installed assets from E:\My DAZ 3D Library
+
+(function () {
+    var oContentMgr = App.getContentMgr();
+    var oScene = Scene;
+
+    var LIB = "E:/My DAZ 3D Library/";
+
+    function selectOnly(oNode) {
+        oScene.selectAllNodes(false);
+        if (oNode) {
+            oNode.select(true);
+        }
+    }
+
+    function loadFile(sRelPath, bMerge) {
+        var sFull = LIB + sRelPath;
+        var oFileInfo = new DzFileInfo(sFull);
+        if (!oFileInfo.exists()) {
+            print("[AndroidConfessional] Missing file: " + sFull);
+            return false;
+        }
+        print("[AndroidConfessional] Loading: " + sRelPath);
+        return oContentMgr.openFile(sFull, bMerge);
+    }
+
+    function setBoneRot(oFig, sBoneName, x, y, z) {
+        var oBone = oFig.findBone(sBoneName);
+        if (!oBone) {
+            oBone = oFig.findBoneByLabel(sBoneName);
+        }
+        if (!oBone) {
+            print("[AndroidConfessional] Bone not found: " + sBoneName);
+            return;
+        }
+        if (x !== null) oBone.getXRotControl().setValue(x);
+        if (y !== null) oBone.getYRotControl().setValue(y);
+        if (z !== null) oBone.getZRotControl().setValue(z);
+    }
+
+    // Start a fresh scene
+    oScene.clear();
+
+    // 1. Load Xiao 9 (Genesis 9)
+    loadFile("People/Genesis 9/Characters/Xiao 9.duf", true);
+
+    var oSister = null;
+    var aNodes = oScene.getNodeList();
+    for (var i = 0; i < aNodes.length; i++) {
+        if (aNodes[i].inherits("DzFigure")) {
+            oSister = aNodes[i];
+            break;
+        }
+    }
+
+    if (!oSister) {
+        print("[AndroidConfessional] ERROR: Failed to find loaded Genesis 9 figure.");
+        return;
+    }
+
+    oSister.setLabel("Android Confessional Sister");
+    selectOnly(oSister);
+
+    // 2. Apply Cyan / Blue-Green Eyes
+    // Find Genesis 9 Eyes child figure if present
+    var oEyes = null;
+    var aChildren = oSister.getNodeChildren(true);
+    for (var c = 0; c < aChildren.length; c++) {
+        if (aChildren[c].getName().indexOf("Eyes") !== -1 || aChildren[c].getLabel().indexOf("Eyes") !== -1) {
+            oEyes = aChildren[c];
+            break;
+        }
+    }
+    if (oEyes) {
+        selectOnly(oEyes);
+    } else {
+        selectOnly(oSister);
+    }
+    loadFile("People/Genesis 9/Materials/Daz Originals/Base Materials/Eyes/Iris Blue/G9 Iris 12 Blue Green.duf", true);
+
+    // 3. Apply Fine Black Android Seams (Cyber LIE Details)
+    selectOnly(oSister);
+    loadFile("People/Genesis 9/Materials/Daz Originals/Cyber LIE Details/Cyber LIE Details 01 Black.duf", true);
+
+    // 4. Load Hair: dForce Cyber Attack Hair (straight bangs + long front locks) in Silky Black
+    selectOnly(oSister);
+    loadFile("People/Genesis 9/Hair/Chevybabe25/dForce Cyber Attack Hair/dForce Cyber Attack Hair.duf", true);
+
+    // Find hair node and apply Silky Black material
+    var oHair = null;
+    aNodes = oScene.getNodeList();
+    for (var h = 0; h < aNodes.length; h++) {
+        if (aNodes[h].getLabel().indexOf("Cyber Attack") !== -1 || aNodes[h].getName().indexOf("CyberAttack") !== -1) {
+            oHair = aNodes[h];
+            break;
+        }
+    }
+    if (oHair) {
+        selectOnly(oHair);
+        loadFile("People/Genesis 9/Hair/Chevybabe25/dForce Cyber Attack Hair/Materials/Hair/dForce Cyber Attack Hair Silky Black.duf", true);
+    }
+
+    // 5. Load Sister Outfit: Yk Sexy Split Sister Dress (White with Black Cross, barefoot)
+    var aOutfit = [
+        {
+            item: "People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Underwear G9.duf",
+            mat:  "People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Materials/Underpants/Yk 02 Underpants White - G9.duf",
+            key:  "Underwear"
+        },
+        {
+            item: "People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Robe G9.duf",
+            mat:  "People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Materials/Robe/Yk 01 Robe White With Black - G9.duf",
+            key:  "Robe"
+        },
+        {
+            item: "People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Sleeves G9.duf",
+            mat:  "People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Materials/Sleeves/Yk 01 Sleeves White With Black - G9.duf",
+            key:  "Sleeves"
+        },
+        {
+            item: "People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Shawl G9.duf",
+            mat:  "People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Materials/Shawl/Yk 01 Shawl White With Black - G9.duf",
+            key:  "Shawl"
+        }
+    ];
+
+    for (var k = 0; k < aOutfit.length; k++) {
+        selectOnly(oSister);
+        loadFile(aOutfit[k].item, true);
+        // Find newly added clothing node
+        var oCloth = null;
+        var aNow = oScene.getNodeList();
+        for (var n = aNow.length - 1; n >= 0; n--) {
+            if (aNow[n].getLabel().indexOf(aOutfit[k].key) !== -1 || aNow[n].getName().indexOf(aOutfit[k].key) !== -1) {
+                oCloth = aNow[n];
+                break;
+            }
+        }
+        if (oCloth && aOutfit[k].mat) {
+            selectOnly(oCloth);
+            loadFile(aOutfit[k].mat, true);
+        }
+    }
+
+    // 6. Pose her: Approved Reference Standing Pose
+    // Full-length, front-facing, barefoot, feet together, arms gently lowered at her sides, serene direct gaze
+    selectOnly(oSister);
+
+    // Subtle poised torso
+    setBoneRot(oSister, "spine1", -1.5, 0, 0);
+    setBoneRot(oSister, "spine2", 1.5, 0, 0);
+    setBoneRot(oSister, "neck1", 1.0, 0, 0);
+    setBoneRot(oSister, "head", 1.5, 0, 0);
+
+    // Arms relaxed at sides (Genesis 9 default is A-pose; bring shoulders/upper arms down naturally)
+    setBoneRot(oSister, "l_shoulder", 0, 0, -4.0);
+    setBoneRot(oSister, "r_shoulder", 0, 0, 4.0);
+    setBoneRot(oSister, "l_upperarm", 2.0, -3.0, -34.0);
+    setBoneRot(oSister, "r_upperarm", 2.0, 3.0, 34.0);
+    setBoneRot(oSister, "l_forearm", 0, 10.0, -3.0);
+    setBoneRot(oSister, "r_forearm", 0, -10.0, 3.0);
+    setBoneRot(oSister, "l_hand", 0, 0, 4.0);
+    setBoneRot(oSister, "r_hand", 0, 0, -4.0);
+
+    // Gentle natural finger curl
+    var aFingers = ["index", "mid", "ring", "pinky"];
+    for (var f = 0; f < aFingers.length; f++) {
+        var fn = aFingers[f];
+        setBoneRot(oSister, "l_" + fn + "1", 0, 0, -8.0 - f * 2.0);
+        setBoneRot(oSister, "l_" + fn + "2", 0, 0, -12.0 - f * 2.0);
+        setBoneRot(oSister, "l_" + fn + "3", 0, 0, -8.0);
+        setBoneRot(oSister, "r_" + fn + "1", 0, 0, 8.0 + f * 2.0);
+        setBoneRot(oSister, "r_" + fn + "2", 0, 0, 12.0 + f * 2.0);
+        setBoneRot(oSister, "r_" + fn + "3", 0, 0, 8.0);
+    }
+
+    // Legs straight, feet close together (matching the reference)
+    setBoneRot(oSister, "l_thigh", 0, 0, -3.5);
+    setBoneRot(oSister, "r_thigh", 0, 0, 3.5);
+    setBoneRot(oSister, "l_shin", 1.5, 0, 2.5);
+    setBoneRot(oSister, "r_shin", 1.5, 0, -2.5);
+    setBoneRot(oSister, "l_foot", -1.5, 0, 1.0);
+    setBoneRot(oSister, "r_foot", -1.5, 0, -1.0);
+
+    // 7. Create a front-facing full-length camera framing her
+    var oCam = new DzBasicCamera();
+    oCam.setName("Confessional_Front_Cam");
+    oCam.setLabel("Confessional Front Camera");
+    oCam.setLocalPos(new DzVec3(0, 92, 260));
+    oCam.setLocalRot(new DzQuat(0, 0, 0, 1));
+    oCam.getFocalLengthControl().setValue(65);
+    oScene.addNode(oCam);
+
+    var oViewport = MainWindow.getViewportMgr().getActiveViewport();
+    if (oViewport) {
+        oViewport.get3DViewport().setCamera(oCam);
+    }
+
+    // 8. Save the scene to the project folder
+    var sOutPath = "E:/Projects/androidconfessional/daz3d/AndroidConfessional_Sister.duf";
+    var oAssetIOMgr = App.getAssetIOMgr();
+    var oSettings = new DzFileIOSettings();
+    oAssetIOMgr.doSaveWithOptions(
+        oAssetIOMgr.findFilter("DzSceneAssetFilter"),
+        oSettings,
+        false,
+        sOutPath,
+        "",
+        ""
+    );
+
+    print("[AndroidConfessional] Done! Saved scene to: " + sOutPath);
+})();

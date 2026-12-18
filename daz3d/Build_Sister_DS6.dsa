@@ -1,0 +1,194 @@
+// Android Confessional sister — Daz Studio 6
+// Xiao 9, Cyber LIE seams, black hair, sister robe, EG Lovely standing pose 09.
+(function () {
+    var LIB = "E:/My DAZ 3D Library/";
+    var sLogPath = "E:/Projects/androidconfessional/daz3d/ds6-build-log.txt";
+    var sPose = "People/Genesis 9/Poses/Daz Originals/EG Lovely Poses 25 for Genesis 9/EG Full 09 G9F Standing.duf";
+
+    function log(s) {
+        print("[Sister] " + s);
+        var f = new DzFile(sLogPath);
+        f.open(0x0002 | 0x0004 | 0x0010);
+        f.writeLine(s);
+        f.close();
+    }
+
+    function loadFile(sRel) {
+        var sFull = LIB + sRel;
+        var oInfo = new DzFileInfo(sFull);
+        if (!oInfo.exists()) {
+            log("MISSING " + sRel);
+            return false;
+        }
+        log("load " + sRel);
+        var bOk = App.getContentMgr().openFile(sFull, true);
+        log("load result " + bOk + " " + sRel);
+        return bOk;
+    }
+
+    function unwrap(oObj) {
+        if (!oObj) {
+            return null;
+        }
+        try {
+            var oHandle = new DzScriptHandle(oObj);
+            if (oHandle && oHandle.object) {
+                return oHandle.object;
+            }
+        } catch (eH) {}
+        return oObj;
+    }
+
+    function assetFile(oAsset) {
+        oAsset = unwrap(oAsset);
+        try {
+            if (oAsset && typeof oAsset.getAsLocalFile === "function") {
+                return String(oAsset.getAsLocalFile());
+            }
+        } catch (eA) {}
+        return "";
+    }
+
+    function isBody(oNode) {
+        if (!oNode || !oNode.inherits("DzFigure")) {
+            return false;
+        }
+        var s = oNode.getLabel();
+        var aSkip = ["Eyelash", "Eyes", "Tear", "Mouth", "Brow", "Hair", "Robe", "Shawl", "Sleeve", "Shirt", "Shorts", "Bra", "Underwear"];
+        var i;
+        for (i = 0; i < aSkip.length; i++) {
+            if (s.indexOf(aSkip[i]) !== -1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function findBody() {
+        var aNodes = Scene.getNodeList();
+        var i;
+        var oFallback = null;
+        for (i = 0; i < aNodes.length; i++) {
+            if (!isBody(aNodes[i])) {
+                continue;
+            }
+            if (aNodes[i].getLabel().indexOf("Sister") !== -1 || aNodes[i].getLabel().indexOf("Xiao") !== -1) {
+                return aNodes[i];
+            }
+            if (!oFallback) {
+                oFallback = aNodes[i];
+            }
+        }
+        return oFallback;
+    }
+
+    function selectOnly(oNode) {
+        Scene.selectAllNodes(false);
+        if (oNode) {
+            oNode.select(true);
+        }
+    }
+
+    function findNode(sPart) {
+        var aNodes = Scene.getNodeList();
+        var i;
+        for (i = aNodes.length - 1; i >= 0; i--) {
+            if (aNodes[i].getLabel().indexOf(sPart) !== -1) {
+                return aNodes[i];
+            }
+        }
+        return null;
+    }
+
+    log("start");
+    Scene.clear();
+
+    loadFile("People/Genesis 9/Characters/Xiao 9.duf");
+    var oSister = findBody();
+    if (!oSister) {
+        log("FAILED no figure");
+        return;
+    }
+    oSister.setLabel("Sister | Android Confessional");
+    selectOnly(oSister);
+    log("figure " + oSister.getLabel());
+
+    var oEyes = findNode("Eyes");
+    selectOnly(oEyes ? oEyes : oSister);
+    loadFile("People/Genesis 9/Materials/Daz Originals/Base Materials/Eyes/Iris Blue/G9 Iris 12 Blue Green.duf");
+
+    selectOnly(oSister);
+    loadFile("People/Genesis 9/Materials/Daz Originals/Cyber LIE Details/Cyber LIE Details 01 Black.duf");
+
+    selectOnly(oSister);
+    loadFile("People/Genesis 9/Hair/Chevybabe25/dForce Cyber Attack Hair/dForce Cyber Attack Hair.duf");
+    var oHair = findNode("Cyber Attack");
+    if (oHair) {
+        selectOnly(oHair);
+        loadFile("People/Genesis 9/Hair/Chevybabe25/dForce Cyber Attack Hair/Materials/Hair/dForce Cyber Attack Hair Silky Black.duf");
+        var aKids = oHair.getNodeChildren(true);
+        var h;
+        for (h = 0; h < aKids.length; h++) {
+            if (aKids[h].getLabel().indexOf("Stick") !== -1) {
+                aKids[h].setVisible(false);
+                log("hid " + aKids[h].getLabel());
+            }
+        }
+    }
+
+    selectOnly(oSister);
+    loadFile("People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Robe G9.duf");
+    selectOnly(oSister);
+    loadFile("People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Shawl G9.duf");
+
+    oSister = findBody();
+    selectOnly(oSister);
+    log("apply pose " + oSister.getLabel());
+    loadFile(sPose);
+
+    oSister = findBody();
+    selectOnly(oSister);
+    loadFile("People/Genesis 9/Expressions/3D Sugar/Sugar Bunny/SB Expression 10 Looking Ahead.duf");
+
+    var oBox = oSister.getWSBoundingBox();
+    var oCenter = oBox.getCenter();
+    var oCam = new DzBasicCamera();
+    oCam.setName("Confessional_Front");
+    oCam.setLabel("Confessional Front Camera");
+    Scene.addNode(oCam);
+    oCam.setLocalPos(new DzVec3(oCenter.x, oCenter.y + 8, oCenter.z + 260));
+    try {
+        oCam.aimAt(oCenter);
+    } catch (eAim) {
+        log("aim " + eAim);
+    }
+    try {
+        oCam.getFocalLengthControl().setValue(65);
+    } catch (eFl) {
+        log("focal " + eFl);
+    }
+    var oViewport = MainWindow.getViewportMgr().getActiveViewport();
+    if (oViewport && oViewport.get3DViewport()) {
+        oViewport.get3DViewport().setCamera(oCam);
+    }
+
+    var sOut = "E:/Projects/androidconfessional/daz3d/AndroidConfessional_Sister.duf";
+    var oAssetIO = App.getAssetIOMgr();
+    var oFilter = oAssetIO.findFilter("DzSceneAssetFilter");
+    var oSettings = new DzFileIOSettings();
+    oSettings.setBoolValue("RunSilent", true);
+    var bSaved = oAssetIO.doSaveWithOptions(oFilter, oSettings, false, sOut, "", "");
+    log("saved " + bSaved + " " + sOut);
+
+    try {
+        var oImg = oViewport.grabImage();
+        if (oImg) {
+            oImg.save("E:/Projects/androidconfessional/daz3d/Sister-DS6.png");
+            log("preview saved");
+        }
+    } catch (eImg) {
+        log("preview " + eImg);
+    }
+
+    log("DONE");
+})();

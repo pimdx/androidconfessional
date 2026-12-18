@@ -1,0 +1,212 @@
+// Remove Lyna Mod01 seam-line layers from the open sister. Do not save.
+(function () {
+    var sLogPath = "E:/Projects/androidconfessional/daz3d/remove-lines-log.txt";
+
+    function log(s) {
+        print("[Lines] " + s);
+        var f = new DzFile(sLogPath);
+        f.open(0x0002 | 0x0004 | 0x0010);
+        f.writeLine(s);
+        f.close();
+    }
+
+    function unwrap(o) {
+        if (!o || typeof o !== "object") {
+            return o;
+        }
+        var sClass = "";
+        try {
+            sClass = String(o.className());
+        } catch (eClass) {
+            return o;
+        }
+        if (sClass.indexOf("Handle") !== -1 && typeof o.getObject === "function") {
+            try {
+                var oInner = o.getObject();
+                if (oInner && typeof oInner === "object") {
+                    return oInner;
+                }
+            } catch (eInner) {}
+        }
+        return o;
+    }
+
+    function describe(oItem) {
+        oItem = unwrap(oItem);
+        if (!oItem || typeof oItem !== "object") {
+            return String(oItem);
+        }
+        var aBits = [];
+        try {
+            aBits.push(String(oItem.className()));
+        } catch (eCn) {}
+        try {
+            if (oItem.label) {
+                aBits.push("label=" + oItem.label);
+            }
+        } catch (eLabel) {}
+        try {
+            if (oItem.imageFile) {
+                aBits.push("imageFile=" + oItem.imageFile);
+            }
+        } catch (eFile) {}
+        return aBits.join(" | ");
+    }
+
+    function isSeamLine(sText) {
+        return /Lyna9_(BodyMod01|HeadMods01|ArmsMod01|LegsMod01)_D/i.test(String(sText));
+    }
+
+    log("start " + new Date());
+
+    var oNode = null;
+    if (typeof Scene.findNodeByLabel === "function") {
+        var oFound = Scene.findNodeByLabel("Sister | Android Confessional");
+        if (oFound && typeof oFound === "object") {
+            oNode = unwrap(oFound);
+        }
+    }
+    if (!oNode) {
+        var nNodes = Scene.getNumNodes();
+        var iNode;
+        for (iNode = 0; iNode < nNodes; iNode++) {
+            var oOne = unwrap(Scene.getNode(iNode));
+            if (oOne && String(oOne.getLabel()) === "Sister | Android Confessional") {
+                oNode = oOne;
+                break;
+            }
+        }
+    }
+    if (!oNode) {
+        log("FAILED figure not in the open scene");
+        return;
+    }
+
+    oNode.select(true);
+    log("selected node " + oNode.getLabel());
+
+    var oObj = unwrap(oNode.getObject());
+    if (!oObj) {
+        log("FAILED no object");
+        return;
+    }
+    var oShape = unwrap(oObj.getCurrentShape());
+    if (!oShape) {
+        log("FAILED no shape");
+        return;
+    }
+
+    var aNames = ["Arms", "Body", "Head", "Legs"];
+    var aColorProps = ["Diffuse Color", "Base Color", "Makeup Base Color"];
+    var nRemoved = 0;
+    var nCleared = 0;
+    var iName;
+
+    for (iName = 0; iName < aNames.length; iName++) {
+        var sMat = aNames[iName];
+        var oMat = unwrap(oShape.findMaterial(sMat));
+        if (!oMat) {
+            log("MISSING material " + sMat);
+            continue;
+        }
+        log("material " + sMat + " " + oMat.getLabel());
+
+        var iProp;
+        for (iProp = 0; iProp < aColorProps.length; iProp++) {
+            var sProp = aColorProps[iProp];
+            var oProp = unwrap(oMat.findProperty(sProp));
+            if (!oProp) {
+                log("  no property " + sProp);
+                continue;
+            }
+            if (typeof oProp.isMapped !== "function" || !oProp.isMapped()) {
+                log("  " + sProp + " has no image");
+                continue;
+            }
+            if (typeof oProp.getMapValue !== "function") {
+                log("  " + sProp + " no getMapValue");
+                continue;
+            }
+            var oMap = unwrap(oProp.getMapValue());
+            if (!oMap || typeof oMap !== "object") {
+                log("  " + sProp + " map empty");
+                continue;
+            }
+            var sMapClass = "";
+            try {
+                sMapClass = String(oMap.className());
+            } catch (eMap) {
+                sMapClass = typeof oMap;
+            }
+            log("  " + sProp + " map " + sMapClass);
+
+            if (typeof oMap.getNumLayers === "function") {
+                if (typeof oMap.beginEditing === "function") {
+                    oMap.beginEditing();
+                }
+                var nLayers = oMap.getNumLayers();
+                log("  layers " + nLayers);
+                var iLayer;
+                for (iLayer = nLayers - 1; iLayer >= 0; iLayer--) {
+                    var oLayer = unwrap(oMap.getLayer(iLayer));
+                    var sText = describe(oLayer);
+                    log("  layer " + iLayer + " " + sText);
+                    if (isSeamLine(sText)) {
+                        var bGone = oMap.removeLayer(iLayer);
+                        nRemoved++;
+                        log("  REMOVED layer " + iLayer + " from " + sMat + " " + sProp + " ok=" + bGone);
+                    }
+                }
+                if (typeof oMap.endEditing === "function") {
+                    oMap.endEditing();
+                }
+                if (typeof oMap.refeshLayeredTexture === "function") {
+                    oMap.refeshLayeredTexture();
+                }
+                log("  layers now " + oMap.getNumLayers());
+            } else {
+                var sFile = describe(oMap);
+                log("  file " + sFile);
+                if (isSeamLine(sFile) && typeof oProp.setMap === "function") {
+                    oProp.setMap("");
+                    nCleared++;
+                    log("  CLEARED map on " + sMat + " " + sProp);
+                }
+            }
+        }
+    }
+
+    if (typeof Scene.update === "function") {
+        Scene.update();
+    }
+
+    var oMgr = MainWindow.getPaneMgr();
+    if (oMgr && typeof oMgr.getNumPanes === "function") {
+        var nPanes = oMgr.getNumPanes();
+        var iPane;
+        for (iPane = 0; iPane < nPanes; iPane++) {
+            var oPane = unwrap(oMgr.getPane(iPane));
+            if (!oPane) {
+                continue;
+            }
+            var sPane = "";
+            var sLabel = "";
+            try {
+                sPane = String(oPane.className());
+            } catch (ePane) {}
+            try {
+                sLabel = String(oPane.getLabel());
+            } catch (eLabel) {}
+            if (sLabel === "Surfaces" || sPane.indexOf("Surface") !== -1) {
+                log("pane " + sPane + " | " + sLabel);
+            }
+        }
+    }
+
+    if (typeof MainWindow.showPane === "function") {
+        MainWindow.showPane("DzSurfacesPane");
+        log("showed Surfaces pane");
+    }
+
+    log("done removed " + nRemoved + " cleared " + nCleared + " unsaved");
+})();

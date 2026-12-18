@@ -1,0 +1,192 @@
+// Select the sister, highlight Roboty Doll pose 05, run the G8-to-G9 converter.
+(function () {
+    var sLog = "E:/Projects/androidconfessional/daz3d/pose-convert-log.txt";
+    var oLog = new DzFile(sLog);
+    oLog.open(0x0002 | 0x0008 | 0x0010);
+
+    function log(s) {
+        print("[RobotyDoll] " + s);
+        oLog.writeLine(s);
+    }
+
+    function assetPath(oAsset) {
+        if (!oAsset) {
+            return "";
+        }
+        try {
+            if (typeof oAsset.getAsLocalFile === "function") {
+                return String(oAsset.getAsLocalFile());
+            }
+        } catch (e1) {}
+        try {
+            var oObj = new DzScriptHandle(oAsset).object;
+            if (oObj && typeof oObj.getAsLocalFile === "function") {
+                return String(oObj.getAsLocalFile());
+            }
+        } catch (e2) {}
+        return String(oAsset);
+    }
+
+    var sRel = "/People/Genesis 8 Female/Poses/Muscleman/Roboty Doll Poses/Genesis 8.1 Female/RD Genesis 8.1 Female 05.duf";
+    var sFolder = "People/Genesis 8 Female/Poses/Muscleman/Roboty Doll Poses/Genesis 8.1 Female";
+    var sName = "RD Genesis 8.1 Female 05.duf";
+
+    var oSister = null;
+    var aNodes = Scene.getNodeList();
+    var i;
+    for (i = 0; i < aNodes.length; i++) {
+        var oNode = aNodes[i];
+        if (!oNode.inherits("DzSkeleton")) {
+            continue;
+        }
+        var sLabel = oNode.getLabel();
+        log("figure: " + sLabel);
+        if (sLabel === "Sister | Android Confessional") {
+            oSister = oNode;
+        }
+    }
+
+    if (!oSister) {
+        log("no figure in scene, loading Lilith 9");
+        App.getContentMgr().openFile("E:/My DAZ 3D Library/People/Genesis 9/Characters/Lilith 9.duf", true);
+        aNodes = Scene.getNodeList();
+        for (i = 0; i < aNodes.length; i++) {
+            if (aNodes[i].inherits("DzSkeleton")) {
+                oSister = aNodes[i];
+            }
+        }
+    }
+
+    if (!oSister) {
+        log("FAILED no figure");
+        oLog.close();
+        return;
+    }
+
+    Scene.selectAllNodes(false);
+    oSister.select(true);
+    log("selected figure: " + oSister.getLabel());
+
+    var oPane = MainWindow.getPaneMgr().findPane("DzContentLibraryPane");
+    if (!oPane) {
+        log("FAILED no content library pane");
+        oLog.close();
+        return;
+    }
+    oPane.showPane();
+
+    var oAsset = null;
+    var aAny = App.getAssetMgr().findAssetsForFile(sRel, false, false);
+    log("find any: " + (aAny ? aAny.length : "null"));
+    if (aAny && aAny.length > 0) {
+        oAsset = aAny[0];
+        try {
+            var oUnwrapped = new DzScriptHandle(oAsset).object;
+            if (oUnwrapped) {
+                oAsset = oUnwrapped;
+            }
+        } catch (eU) {}
+        log("asset file: " + assetPath(oAsset));
+        var aProps = ["assetID", "getUrl", "getRelativeFilePath", "getName", "getID"];
+        var q;
+        for (q = 0; q < aProps.length; q++) {
+            try {
+                var v = oAsset[aProps[q]];
+                if (typeof v === "function") {
+                    log(aProps[q] + "() = " + v.call(oAsset));
+                } else {
+                    log(aProps[q] + " = " + v);
+                }
+            } catch (eP) {
+                log(aProps[q] + " err " + eP);
+            }
+        }
+    }
+
+    try {
+        oPane.browseToNativeFolder(sFolder);
+        App.processEvents();
+        log("container: " + oPane.getSelectedContainerPath());
+    } catch (eF) {
+        log("browse folder failed: " + eF);
+    }
+
+    if (oAsset) {
+        try {
+            oPane.browseToAsset(oAsset);
+            App.processEvents();
+            log("browseToAsset done");
+        } catch (eB) {
+            log("browseToAsset failed: " + eB);
+        }
+    }
+
+    function selectionHit() {
+        var aSel = oPane.getSelectedAssets();
+        var nSel = aSel ? aSel.length : 0;
+        var s0 = nSel > 0 ? assetPath(aSel[0]) : "";
+        log("selection " + nSel + " :: " + s0);
+        return nSel >= 1 && s0.toLowerCase().indexOf("05.duf") !== -1;
+    }
+
+    var bSelected = selectionHit();
+    if (!bSelected) {
+        var sId = "";
+        try {
+            sId = String(oAsset.assetID);
+        } catch (eId) {
+            sId = "";
+        }
+        var sContainer = String(oPane.getSelectedContainerPath());
+        var aTries = [
+            [sContainer, [sName]],
+            [sFolder, [sName]],
+            [sContainer, [sRel]],
+            [sContainer, [sId]],
+            [sFolder, [sId]]
+        ];
+        var t;
+        for (t = 0; t < aTries.length && !bSelected; t++) {
+            try {
+                oPane.selectAssets(aTries[t][0], aTries[t][1]);
+                App.processEvents();
+                log("try " + t + " args " + aTries[t][0] + " | " + aTries[t][1][0]);
+                bSelected = selectionHit();
+            } catch (eT) {
+                log("try " + t + " threw: " + eT);
+            }
+        }
+    }
+
+    if (!bSelected) {
+        log("FAILED could not select the pose preset");
+        oLog.close();
+        return;
+    }
+
+    var sConverter = "E:/My DAZ 3D Library/Scripts/Genesis 3 & 8 to 9 Pose Converter/Genesis 3 & 8 To 9 Pose Converter.dse";
+    log("running converter");
+    var oScript = new DzScript();
+    if (!oScript.loadFromFile(sConverter)) {
+        log("FAILED to load converter: " + oScript.errorMessage());
+        oLog.close();
+        return;
+    }
+    var bRan = oScript.execute();
+    log("converter execute: " + bRan + " err: " + oScript.errorMessage());
+
+    var sShot = "E:/Projects/androidconfessional/daz3d/Sister-RobotyDoll05.png";
+    try {
+        var oView = MainWindow.getViewportMgr().getActiveViewport();
+        var oImg = oView.grabImage();
+        if (oImg) {
+            oImg.save(sShot);
+            log("saved view " + sShot);
+        }
+    } catch (eG) {
+        log("grab failed: " + eG);
+    }
+
+    log("DONE");
+    oLog.close();
+})();

@@ -1,0 +1,131 @@
+// Add black bob hair and save the sister already in the Daz Studio 6 scene.
+(function () {
+    var LIB = "E:/My DAZ 3D Library/";
+    var sLogPath = "E:/Projects/androidconfessional/daz3d/ds6-build-log.txt";
+
+    function log(s) {
+        print("[Sister] " + s);
+        var f = new DzFile(sLogPath);
+        f.open(0x0002 | 0x0004 | 0x0010);
+        f.writeLine(s);
+        f.close();
+    }
+
+    function loadFile(sRel) {
+        var sFull = LIB + sRel;
+        if (!(new DzFileInfo(sFull)).exists()) {
+            log("MISSING " + sRel);
+            return false;
+        }
+        log("load " + sRel);
+        var bOk = App.getContentMgr().openFile(sFull, true);
+        log("load result " + bOk);
+        return bOk;
+    }
+
+    function findBody() {
+        var aNodes = Scene.getNodeList();
+        var i;
+        for (i = 0; i < aNodes.length; i++) {
+            if (aNodes[i].getLabel() === "Sister | Android Confessional") {
+                return aNodes[i];
+            }
+        }
+        return null;
+    }
+
+    log("finish start");
+    var oSister = findBody();
+    if (!oSister) {
+        log("FAILED sister not in scene");
+        return;
+    }
+    Scene.selectAllNodes(false);
+    oSister.select(true);
+
+    loadFile("People/Genesis 9/Hair/BirthStone/BS Bob Hair/dForce BS Bob Hair for Genesis 9.duf");
+    var aNodes = Scene.getNodeList();
+    var i;
+    var oHair = null;
+    for (i = aNodes.length - 1; i >= 0; i--) {
+        if (aNodes[i].getLabel().indexOf("Bob") !== -1) {
+            oHair = aNodes[i];
+            break;
+        }
+    }
+    if (oHair) {
+        Scene.selectAllNodes(false);
+        oHair.select(true);
+        loadFile("People/Genesis 9/Hair/BirthStone/BS Bob Hair/Materials Iray/Hair Color/BS Bob Hair Color 01 Black.duf");
+    } else {
+        log("bob hair node not found");
+    }
+
+    Scene.selectAllNodes(false);
+    oSister.select(true);
+
+    var sOut = "E:/Projects/androidconfessional/daz3d/AndroidConfessional_Sister.duf";
+    var oAssetIO = App.getAssetIOMgr();
+    var oFilter = null;
+    var aTry = ["DzSceneAssetFilter", "DzDUFSceneAssetFilter", "Scene Asset"];
+    var t;
+    for (t = 0; t < aTry.length; t++) {
+        var oFound = oAssetIO.findFilter(aTry[t]);
+        log("findFilter " + aTry[t] + " -> " + oFound);
+        if (oFound) {
+            oFilter = oFound;
+            break;
+        }
+    }
+    if (!oFilter && typeof oAssetIO.getNumFilters === "function") {
+        var n = oAssetIO.getNumFilters();
+        log("filter count " + n);
+        for (t = 0; t < n; t++) {
+            var oOne = oAssetIO.getFilter(t);
+            var sName = "";
+            try {
+                sName = oOne.className();
+            } catch (eN) {
+                sName = String(oOne);
+            }
+            log("filter " + t + " " + sName);
+            if (!oFilter && sName.indexOf("Scene") !== -1) {
+                oFilter = oOne;
+            }
+        }
+    }
+
+    if (!oFilter) {
+        log("FAILED no scene filter");
+        return;
+    }
+
+    var oSettings = new DzFileIOSettings();
+    oSettings.setBoolValue("RunSilent", true);
+    var bSaved = oAssetIO.doSaveWithOptions(oFilter, oSettings, false, sOut, "", "");
+    log("saved " + bSaved + " " + sOut);
+
+    try {
+        var oViewport = MainWindow.getViewportMgr().getActiveViewport();
+        var oImg = null;
+        if (oViewport.get3DViewport && oViewport.get3DViewport()) {
+            var o3d = oViewport.get3DViewport();
+            if (typeof o3d.grabImage === "function") {
+                oImg = o3d.grabImage();
+            }
+        }
+        if (!oImg && typeof oViewport.grabImage === "function") {
+            oImg = oViewport.grabImage();
+        }
+        if (oImg) {
+            oImg.save("E:/Projects/androidconfessional/daz3d/Sister-DS6.png");
+            log("preview saved");
+        } else {
+            log("no preview image");
+        }
+    } catch (eImg) {
+        log("preview " + eImg);
+    }
+
+    log("DONE");
+})();

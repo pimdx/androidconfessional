@@ -1,0 +1,81 @@
+// Save the sister scene already open in Daz Studio 6.
+(function () {
+    var sLogPath = "E:/Projects/androidconfessional/daz3d/ds6-build-log.txt";
+    var sOut = "E:/Projects/androidconfessional/daz3d/AndroidConfessional_Sister.duf";
+
+    function log(s) {
+        print("[Sister] " + s);
+        var f = new DzFile(sLogPath);
+        f.open(0x0002 | 0x0004 | 0x0010);
+        f.writeLine(s);
+        f.close();
+    }
+
+    log("save start");
+    var oAssetIO = App.getAssetIOMgr();
+    var oFilter = null;
+
+    if (typeof oAssetIO.getNumFilters === "function") {
+        var n = oAssetIO.getNumFilters();
+        log("filter count " + n);
+        var i;
+        for (i = 0; i < n; i++) {
+            var oOne = oAssetIO.getFilter(i);
+            var sName = "";
+            try {
+                sName = String(oOne.className());
+            } catch (eN) {
+                sName = typeof oOne;
+            }
+            log("filter " + i + " " + sName);
+            if (!oFilter && sName.indexOf("Scene") !== -1 && typeof oOne === "object") {
+                oFilter = oOne;
+            }
+        }
+    }
+
+    if (!oFilter) {
+        var iScene = oAssetIO.findFilter("DzSceneAssetFilter");
+        log("scene index " + iScene + " type " + typeof iScene);
+        if (typeof iScene === "number" && iScene >= 0 && typeof oAssetIO.getFilter === "function") {
+            oFilter = oAssetIO.getFilter(iScene);
+            log("scene filter from index " + (oFilter ? oFilter.className() : "null"));
+        } else if (iScene && typeof iScene === "object") {
+            oFilter = iScene;
+        }
+    }
+
+    if (!oFilter || typeof oFilter !== "object") {
+        log("FAILED no scene filter object");
+        return;
+    }
+
+    var oSettings = new DzFileIOSettings();
+    oSettings.setBoolValue("RunSilent", true);
+    var bSaved = oAssetIO.doSaveWithOptions(oFilter, oSettings, false, sOut, "", "");
+    log("saved " + bSaved + " " + sOut);
+
+    try {
+        var oViewport = MainWindow.getViewportMgr().getActiveViewport();
+        var oImg = null;
+        if (oViewport && oViewport.get3DViewport()) {
+            var o3d = oViewport.get3DViewport();
+            if (typeof o3d.grabImage === "function") {
+                oImg = o3d.grabImage();
+            }
+        }
+        if (!oImg && oViewport && typeof oViewport.grabImage === "function") {
+            oImg = oViewport.grabImage();
+        }
+        if (oImg) {
+            oImg.save("E:/Projects/androidconfessional/daz3d/Sister-DS6.png");
+            log("preview saved");
+        } else {
+            log("no preview image");
+        }
+    } catch (eImg) {
+        log("preview " + eImg);
+    }
+
+    log("DONE");
+})();

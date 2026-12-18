@@ -1,0 +1,52 @@
+// Enumerate Content Library pane members and try to select the Roboty Doll pose
+(function () {
+    var sOut = "E:/Projects/androidconfessional/daz3d/pane-methods.txt";
+    var oFile = new DzFile(sOut);
+    oFile.open(0x0002 | 0x0008 | 0x0010);
+
+    function listKeys(oObj, sLabel) {
+        oFile.writeLine("===== " + sLabel + " =====");
+        if (!oObj) {
+            oFile.writeLine("NULL");
+            return;
+        }
+        var aKeys = [];
+        var k;
+        for (k in oObj) {
+            aKeys.push(k);
+        }
+        aKeys.sort();
+        oFile.writeLine("count " + aKeys.length);
+        var i;
+        for (i = 0; i < aKeys.length; i++) {
+            oFile.writeLine(aKeys[i]);
+        }
+    }
+
+    var oPane = MainWindow.getPaneMgr().findPane("DzContentLibraryPane");
+    listKeys(oPane, "ContentLibraryPane");
+    listKeys(App.getAssetMgr(), "AssetMgr");
+
+    var aTry = [
+        "getSelectedAssets",
+        "browseToAsset",
+        "browseToIDPath",
+        "browseToNativeFolder",
+        "selectAsset",
+        "setSelectedAsset",
+        "showAsset"
+    ];
+    oFile.writeLine("===== existence =====");
+    var n;
+    for (n = 0; n < aTry.length; n++) {
+        oFile.writeLine(aTry[n] + " = " + (typeof oPane[aTry[n]]));
+    }
+
+    var aAssetTry = ["findAsset", "getAsset", "findAssetFromID", "getAssetFromUri"];
+    for (n = 0; n < aAssetTry.length; n++) {
+        oFile.writeLine("asset." + aAssetTry[n] + " = " + (typeof App.getAssetMgr()[aAssetTry[n]]));
+    }
+
+    oFile.close();
+    print("[Probe] wrote " + sOut);
+})();

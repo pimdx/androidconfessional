@@ -1,0 +1,25 @@
+figure: Sister | Android Confessional
+figure: Genesis 9 Eyelashes
+figure: Genesis 9 Tear
+figure: Genesis 9 Eyes
+figure: Genesis 9 Mouth
+figure: Xiao 9 Eyebrows
+figure: G9 Base Shirt
+figure: G9 Base Shorts
+figure: Eirgrid Hair Genesis 9
+figure: Yk Sexy Split Sister Robe
+selected figure: Sister | Android Confessional
+find any: 1
+asset file: E:/My DAZ 3D Library/people/genesis 8 female/poses/muscleman/roboty doll poses/genesis 8.1 female/rd genesis 8.1 female 05.duf
+assetID = undefined
+getUrl = undefined
+getRelativeFilePath() = People/Genesis 8 Female/Poses/Muscleman/Roboty Doll Poses/Genesis 8.1 Female/RD Genesis 8.1 Female 05.duf
+getName = undefined
+getID = undefined
+browse folder failed: TypeError: Result of expression 'App.processEvents' [undefined] is not a function.
+browseToAsset failed: TypeError: Result of expression 'App.processEvents' [undefined] is not a function.
+selection 1 :: E:/My DAZ 3D Library/People/Genesis 8 Female/Poses/Muscleman/Roboty Doll Poses/Genesis 8.1 Female/RD Genesis 8.1 Female 05.duf
+running converter
+converter execute: true err: 
+grab failed: TypeError: Result of expression 'oView.grabImage' [undefined] is not a function.
+DONE
