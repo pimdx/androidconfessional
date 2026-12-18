@@ -1,5 +1,25 @@
 # Android Confessional — About
 
+## Current game brief · 17 December 2026
+
+[Master design](AndroidConfessional-Master-v0.6.md) · [Illustrated edition](AndroidConfessional-Master-v0.6.html) · [PDF](AndroidConfessional-Master-v0.6.pdf)
+
+Tabernacle is a working name. Whether it belongs to the Church, a place of worship or an individual booth remains open. Signs in the concept art explore the name. They do not establish a title for the order or a rank for its clergy.
+
+A passerby can see the sister on display and hear a cleric announce a service. Once the visitor enters for confession, nobody on the street can see him. The distinction matters on the third evening. The player is alone with someone he has been taught to address only through the rite. When she asks him a question of her own, even a few audible words break that expectation.
+
+### Inside the booth
+
+Place the confessional on a street corner or build it into a façade. Give the visitor a secure, enclosed place to sit facing the android sister. He sits before absolution because the surge of bliss can make him lose consciousness and fall. The first-person view settles at the visitor’s seated eye level. The sister can stand or kneel in front of him.
+
+Keep street privacy separate from the question of an interior divider. One layout puts a clear, floor-to-ceiling pane between the two people. Another leaves the space between them open. Both must hide the visitor from outside while preserving a clear view of the sister’s face and hands.
+
+### Absolution study
+
+For the kneeling absolution study, turn both palms upward, tilt her head back and direct her gaze upward. Keep the hands open and apart so the gesture reads differently from prayer. In the latest study her mouth opens to reveal a black cross inside. The earlier version put the cross on an extended tongue. Keep that version in the design history.
+
+Retain the flat black cross outfit and the long veil. Treat the armor plates as the android’s own soft, skin-like surface with a low sheen. Omit the rigid neck collar. Keep the small necklace in the approved exterior reference distinct from a collar. A figure-only study may omit the chair and visitor to make the pose easier to judge. In play, the visitor stays seated.
+
 ## Established direction
 - Far-future cyberpunk setting, inspired by Nivalis Nights and Ghost in the Shell.
 - Religion is a major institution integrated into city society.
@@ -34,7 +54,10 @@ During forgiveness, the visitor's implants flood his body with an endorphin-like
 ### First confession — establish normality
 The first confession takes place at the familiar booth near the protagonist’s apartment and proceeds normally, including the bliss, sensory effects, absolution and certificate update. This establishes the ritual as familiar and expected for the player.
 
-### Second confession — the anomaly
+### Second confession — another ordinary visit
+On Day 2 a different sister performs the same rite. The certificate updates successfully again.
+
+### Third confession — the anomaly
 The protagonist is across town for a delivery and happens to use an unfamiliar booth, where he encounters the main sister.
 
 1. The sister begins forgiveness and the certificate update. The player experiences the familiar whiteout, bliss and ringing.
@@ -94,7 +117,7 @@ A first-person cyberpunk life simulator with a gradually unfolding mystery is no
 - The game is a first-person life simulator with an open daily loop and a slowly unfolding mystery. The player can choose how to spend his time rather than being forced to pursue the story.
 - The catechism teaches citizens that the sisters are there to hear confessions, not to engage in ordinary conversation. The player must work to discover ways of speaking with them outside the prescribed ritual.
 - The player will have access to substantial optional in-game lore, including readable catechism material. Its detailed teachings will be developed later.
-- Several confession booths exist in the city, each with a different sister. The protagonist has a familiar booth near his apartment and another he sometimes frequents. The anomalous second confession occurs at a different booth across town during a delivery.
+- Several confession booths exist in the city, each with a different sister. The protagonist has a familiar booth near his apartment and another he sometimes frequents. The anomalous third confession occurs at a different booth across town during a delivery.
 - Returning to the anomalous booth requires the player to go out of his way. In-game cues encourage curiosity and a voluntary return, rather than requiring it. The main sister remains the central character despite the presence of other booths.
 - Society does not know that human beings become confessional sisters. The conversion secret is known within the order.
 
@@ -129,7 +152,7 @@ These suggestions are retained separately from confirmed lore within this docume
 
 ## Approved visual reference - main sister and lit booth
 
-![Approved sister in the lit booth](<image(2).webp>)
+![Approved sister in the lit booth](<art/image(2).webp>)
 
 [Open the approved artwork](https://chatgpt.com/library?file_id=libfile_fde3_f-4c0e0880afac81918866a4e57e7576fa_385ac1a1230481919f5ebef8a1b9ca76&account_id=personal) (image(2).webp, approved December 16, 2026).
 
