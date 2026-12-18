@@ -1,0 +1,58 @@
+(function(){
+var cm=App.getContentMgr(),base="E:/My DAZ 3D Library",folder="E:/Projects/androidconfessional/DAZ/",root=base+"/People/Genesis 9/";
+function log(t){print("AC-SISTER "+t);}
+function load(path,target){
+ Scene.selectAllNodes(false);if(target)Scene.setPrimarySelection(target);
+ var n=Scene.getNumNodes();log(path);
+ if(!cm.openFile(path.indexOf(":/")>0?path:root+path,true)) throw Error("Cannot load "+path);
+ return Scene.getNumNodes()>n?Scene.getNode(n):target;
+}
+function save(name){
+ var io=App.getAssetIOMgr(),filter=io.getFilter(io.findFilter("DzSceneAssetFilter")),opt=new DzFileIOSettings();
+ filter.getDefaultOptions(opt);opt.setBoolValue("RunSilent",true);
+ log("save "+io.doSaveWithOptions(filter,opt,false,folder+name+".duf"));
+}
+function mats(node,fn){
+ if(!node||!node.getObject())return;
+ var sh=node.getObject().getCurrentShape();
+ for(var i=0;i<sh.getNumMaterials();i++){var m=sh.getMaterial(i);fn(m);}
+}
+try{
+ if(Scene.getNumNodes())throw Error("Start in an empty scene.");
+ if(!cm.findFile("People/Genesis 9/Characters/Xiao 9.duf"))cm.addContentDirectory(base,false);
+ var girl=load("Characters/Xiao 9.duf");
+ girl.setLabel("Sister | Android Confessional");
+ var cloth="Clothing/Daz Originals/Base Clothing/";
+ var top=load(cloth+"G9 Base Shirt.duf",girl),bottom=load(cloth+"G9 Base Shorts.duf",girl);
+ function armor(node,key){
+ mats(node,function(m){m.setDiffuseColor(new Color(255,255,255));m.setColorMap(folder+key+".png");});
+ }
+ try{armor(top,"G9BaseShirt");armor(bottom,"EssentialShortsG9");}catch(e){log("armor "+e);}
+ function bend(n,v){var bone=girl.findNodeChild(n,true);if(bone)bone.getZRotControl().setValue(v);}
+ try{bend("l_upperarm",-41);bend("r_upperarm",41);bend("l_thigh",4);bend("r_thigh",-4);}catch(e){log("pose "+e);}
+ var hairdir="Hair/Daz Originals/Eirgrid Hair/",hair=load(hairdir+"Eirgrid Hair G9.duf",girl);
+ load(hairdir+"Materials Iray/Eirgrid 10 M Black.duf",hair);
+ save("Sister-Base");
+ try{load("Materials/Daz Originals/Cyber LIE Details/Cyber LIE Details 01 Black.duf",girl);}catch(e){log(e);}
+ try{
+ var y="Clothing/Yk/Yk Sexy Split Sister Dress/",robe=load(y+"Yk Sexy Split Sister Robe G9.duf",girl);
+ load(y+"Materials/Robe/Yk 01 Robe White With Black - G9.duf",robe);
+ robe.setLabel("Ceremonial robe | alternate");robe.setVisible(false);
+ }catch(e){log(e);}
+ for(var i=0;i<Scene.getNumNodes();i++){
+ var node=Scene.getNode(i);if(node.getObject())log("part "+node.getLabel());
+ if(/eyes/i.test(node.getLabel()))mats(node,function(m){if(/iris/i.test(m.getName()))m.setDiffuseColor(new Color(65,224,255));});
+ }
+ try{
+ var v=load(folder+"Mantle.duf");
+ var h=girl.getWSBoundingBox().maxY;
+ log("height "+h);
+ if(h>140&&h<210)v.getScaleControl().setValue((h+2)/175);
+ v.setNodeParent(girl,true);
+ }catch(e){log("veil "+e);}
+ var cam=new DzBasicCamera();Scene.addNode(cam);cam.setLabel("Front | full length");
+ cam.getYPosControl().setValue(88);cam.getZPosControl().setValue(565);
+ try{cam.setFocalLength(65);MainWindow.getViewportMgr().getActiveViewport().get3DViewport().setCamera(cam);}catch(e){log(e);}
+ Scene.selectAllNodes(false);Scene.setPrimarySelection(girl);save("Main-Sister");log("DONE");
+}catch(err){log("FAILED "+err+" at "+err.lineNumber);}
+})();

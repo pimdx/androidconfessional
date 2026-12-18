@@ -1,0 +1,40 @@
+start Thu Dec 17 23:46:49 2026 GMT-0500
+selected node Sister | Android Confessional
+material Arms Arms
+  Diffuse Color map DzLayeredTexture
+  layers 2
+  layer 1 DzTextureLayer | label=Lyna9_ArmsMod01_D_1004 | imageFile=E:/My DAZ 3D Library/Runtime/Textures/DAZ/Characters/Genesis9/Lyna9/Mods/Lyna9_ArmsMod01_D_1004.png
+  REMOVED layer 1 from Arms Diffuse Color ok=true
+  layer 0 DzTextureLayer | label=Xiao9_Arms_D_1004.jpg | imageFile=E:/My DAZ 3D Library/Runtime/Textures/Daz/Characters/Genesis9/Xiao9/Xiao9_Arms_D_1004.jpg
+  layers now 1
+  no property Base Color
+  Makeup Base Color has no image
+material Body Body
+  Diffuse Color map DzLayeredTexture
+  layers 2
+  layer 1 DzTextureLayer | label=Lyna9_BodyMod01_D_1002 | imageFile=E:/My DAZ 3D Library/Runtime/Textures/DAZ/Characters/Genesis9/Lyna9/Mods/Lyna9_BodyMod01_D_1002.png
+  REMOVED layer 1 from Body Diffuse Color ok=true
+  layer 0 DzTextureLayer | label=Xiao9_BodyF_D_1002.jpg | imageFile=E:/My DAZ 3D Library/Runtime/Textures/Daz/Characters/Genesis9/Xiao9/Xiao9_BodyF_D_1002.jpg
+  layers now 1
+  no property Base Color
+  Makeup Base Color has no image
+material Head Head
+  Diffuse Color map DzLayeredTexture
+  layers 2
+  layer 1 DzTextureLayer | label=Lyna9_HeadMods01_D_1001 | imageFile=E:/My DAZ 3D Library/Runtime/Textures/DAZ/Characters/Genesis9/Lyna9/Mods/Lyna9_HeadMods01_D_1001.png
+  REMOVED layer 1 from Head Diffuse Color ok=true
+  layer 0 DzTextureLayer | label=Xiao9_Head_D_1001.jpg | imageFile=E:/My DAZ 3D Library/Runtime/Textures/Daz/Characters/Genesis9/Xiao9/Xiao9_Head_D_1001.jpg
+  layers now 1
+  no property Base Color
+  Makeup Base Color has no image
+material Legs Legs
+  Diffuse Color map DzLayeredTexture
+  layers 2
+  layer 1 DzTextureLayer | label=Lyna9_LegsMod01_D_1003 | imageFile=E:/My DAZ 3D Library/Runtime/Textures/DAZ/Characters/Genesis9/Lyna9/Mods/Lyna9_LegsMod01_D_1003.png
+  REMOVED layer 1 from Legs Diffuse Color ok=true
+  layer 0 DzTextureLayer | label=Xiao9_Legs_D_1003.jpg | imageFile=E:/My DAZ 3D Library/Runtime/Textures/Daz/Characters/Genesis9/Xiao9/Xiao9_Legs_D_1003.jpg
+  layers now 1
+  no property Base Color
+  Makeup Base Color has no image
+pane DzSurfacesPane | Surfaces
+done removed 4 cleared 0 unsaved

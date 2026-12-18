@@ -1,0 +1,4 @@
+var cm=App.getContentMgr();
+print("AC-DAZ: "+App.versionString+" count "+Scene.getNumNodes());
+for(var i=0;i<cm.getNumContentDirectories();i++)print("AC-DAZ: "+cm.getContentDirectoryPath(i));
+print("AC-DAZ: "+typeof cm.addContentDirectory+" "+typeof Scene.saveScene+" "+typeof App.getAssetIOMgr().doSaveWithOptions);

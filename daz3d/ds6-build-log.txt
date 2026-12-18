@@ -1,0 +1,56 @@
+start
+load People/Genesis 9/Characters/Xiao 9.duf
+load result true People/Genesis 9/Characters/Xiao 9.duf
+figure Sister | Android Confessional
+load People/Genesis 9/Materials/Daz Originals/Base Materials/Eyes/Iris Blue/G9 Iris 12 Blue Green.duf
+load result true People/Genesis 9/Materials/Daz Originals/Base Materials/Eyes/Iris Blue/G9 Iris 12 Blue Green.duf
+load People/Genesis 9/Materials/Daz Originals/Cyber LIE Details/Cyber LIE Details 01 Black.duf
+load result true People/Genesis 9/Materials/Daz Originals/Cyber LIE Details/Cyber LIE Details 01 Black.duf
+MISSING People/Genesis 9/Hair/Chevybabe25/dForce Cyber Attack Hair/dForce Cyber Attack Hair.duf
+load People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Robe G9.duf
+load result true People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Robe G9.duf
+load People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Shawl G9.duf
+load result true People/Genesis 9/Clothing/Yk/Yk Sexy Split Sister Dress/Yk Sexy Split Sister Shawl G9.duf
+apply pose Sister | Android Confessional
+load People/Genesis 9/Poses/Daz Originals/EG Lovely Poses 25 for Genesis 9/EG Full 09 G9F Standing.duf
+load result true People/Genesis 9/Poses/Daz Originals/EG Lovely Poses 25 for Genesis 9/EG Full 09 G9F Standing.duf
+load People/Genesis 9/Expressions/3D Sugar/Sugar Bunny/SB Expression 10 Looking Ahead.duf
+load result true People/Genesis 9/Expressions/3D Sugar/Sugar Bunny/SB Expression 10 Looking Ahead.duf
+finish start
+load People/Genesis 9/Hair/BirthStone/BS Bob Hair/dForce BS Bob Hair for Genesis 9.duf
+load result true
+load People/Genesis 9/Hair/BirthStone/BS Bob Hair/Materials Iray/Hair Color/BS Bob Hair Color 01 Black.duf
+load result true
+findFilter DzSceneAssetFilter -> 0
+findFilter DzDUFSceneAssetFilter -> -1
+save start
+filter count 26
+filter 0 DzSceneAssetFilter
+filter 1 DzSceneSupportAssetFilter
+filter 2 DzNodeSupportAssetFilter
+filter 3 DzModifierSupportAssetFilter
+filter 4 DzMorphSupportAssetFilter
+filter 5 DzUVSupportAssetFilter
+filter 6 DzShaderSupportAssetFilter
+filter 7 DzDynamicClothSupportAssetFilter
+filter 8 DzDFormAssetFilter
+filter 9 DzLayerAssetFilter
+filter 10 DzPuppeteerAssetFilter
+filter 11 DzSceneSubsetAssetFilter
+filter 12 DzHierarchicalMaterialAssetFilter
+filter 13 DzHierarchicalPoseAssetFilter
+filter 14 DzWearablesAssetFilter
+filter 15 DzPersonaAssetFilter
+filter 16 DzCharacterAssetFilter
+filter 17 DzPropertiesAssetFilter
+filter 18 DzShapingAssetFilter
+filter 19 DzPoseAssetFilter
+filter 20 DzMaterialAssetFilter
+filter 21 DzShaderAssetFilter
+filter 22 DzCameraAssetFilter
+filter 23 DzLightAssetFilter
+filter 24 DzRenderSettingsAssetFilter
+filter 25 DzSimulationSettingsAssetFilter
+saved 0 E:/Projects/androidconfessional/daz3d/AndroidConfessional_Sister.duf
+no preview image
+DONE
